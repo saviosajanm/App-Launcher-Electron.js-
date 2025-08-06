@@ -1,0 +1,16 @@
+{
+  "name": "electronappopener",
+  "version": "1.0.0",
+  "description": "",
+  "main": "main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "electron .",
+    "package-win": "electron-packager . app-launcher --overwrite --asar=true --platform=win32 --arch=ia32 --icon=icon.ico --prune=true --out=release-builds --version-string.CompanyName=Savio --version-string.FileDescription=CE --version-string.ProductName=\"App Launcher\""
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "electron": "^37.2.6"
+  }
+}

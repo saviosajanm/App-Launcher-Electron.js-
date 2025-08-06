@@ -1,0 +1,11 @@
+# Ignore node modules and builds
+node_modules/
+release-builds/
+
+# Ignore logs and system files
+*.log
+.DS_Store
+Thumbs.db
+
+# Ignore lockfile if unnecessary
+package-lock.json

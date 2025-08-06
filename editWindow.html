@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Update App Path</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <style>
+        body {
+            background-color: #e3f2fd;
+            padding: 30px;
+        }
+        h5 {
+            color: #0d47a1;
+        }
+        button {
+            margin-top: 20px;
+            background-color: #2196f3;
+        }
+        label {
+            color: #0d47a1;
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <h5>Update App Executable Path</h5>
+        <form>
+            <div class="input-field">
+                <select id="appSelector" class="browser-default" required>
+                    <option value="" disabled selected>Select app to update</option>
+                    <!-- Options will be inserted dynamically -->
+                </select>
+            </div>
+
+            <div class="input-field">
+                <label for="newPath">Enter New .exe Path (use double slashes \\)</label>
+                <input type="text" id="newPath" required>
+            </div>
+
+            <button class="btn waves-effect waves-light" type="submit">Update Path</button>
+        </form>
+    </div>
+<script>
+    const electron = require('electron');
+    const fs = require('fs');
+    const path = require('path');
+
+    const form = document.querySelector('form');
+    const appSelector = document.querySelector('#appSelector');
+    const newPathInput = document.querySelector('#newPath');
+    const filePath = path.join(__dirname, 'filepaths.json');
+
+    function sanitizePath(inputPath) {
+        let sanitized = inputPath.trim();
+
+        // Replace single backslashes with double (for JSON compatibility)
+        sanitized = sanitized.replace(/\\/g, '\\\\');
+
+        // DO NOT wrap in quotes here — leave it to the code that runs the command
+        return sanitized;
+    }
+
+
+    function populateDropdown() {
+        if (!fs.existsSync(filePath)) return;
+
+        try {
+            const data = fs.readFileSync(filePath);
+            const jsonData = JSON.parse(data);
+
+            appSelector.innerHTML = `<option value="" disabled selected>Select app to update</option>`;
+            for (let appName in jsonData) {
+                const option = document.createElement('option');
+                option.value = appName;
+                option.textContent = appName;
+                appSelector.appendChild(option);
+            }
+        } catch (err) {
+            alert('Error loading app list.');
+        }
+    }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const selectedApp = appSelector.value;
+        let newExePath = sanitizePath(newPathInput.value);
+
+        if (!selectedApp || !newExePath) {
+            alert("Please select an app and enter a new path.");
+            return;
+        }
+
+        try {
+            const raw = fs.readFileSync(filePath);
+            const jsonData = JSON.parse(raw);
+
+            jsonData[selectedApp] = newExePath;
+
+            fs.writeFileSync(filePath, JSON.stringify(jsonData, null, 4));
+            alert(`Updated "${selectedApp}" successfully.`);
+            form.reset();
+        } catch (err) {
+            alert("Error updating app path.");
+        }
+    });
+
+    // Hide grey label text when typing
+    newPathInput.addEventListener('focus', () => {
+        const label = newPathInput.previousElementSibling;
+        if (label && label.tagName === 'LABEL') {
+            label.classList.add('active');
+        }
+    });
+
+    populateDropdown();
+</script>
+
+</body>
+</html>

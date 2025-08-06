@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Add App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <style>
+        body {
+            background-color: #e3f2fd;
+            padding: 30px;
+        }
+        h5 {
+            color: #0d47a1;
+        }
+        button {
+            margin-top: 20px;
+            background-color: #2196f3;
+        }
+        label {
+            color: #0d47a1;
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <form>
+            <div>
+                <label>
+                    Enter App Name
+                </label>
+                <input type="text" id="appname" autofocus>
+                <label>
+                    Enter App .exe path (correct \ to \\)
+                </label>
+                <input type="text" id="appexe" autofocus>
+            </div>
+            <button class="btn aves-effect waves-light" type="submit">add App</button>
+        </form>
+    </div>
+
+<script>
+    const electron = require('electron');
+    const fs = require('fs');
+    const path = require('path');
+
+    const form = document.querySelector('form');
+    const appNameInput = document.querySelector('#appname');
+    const exePathInput = document.querySelector('#appexe');
+
+    function sanitizePath(inputPath) {
+        let sanitized = inputPath.trim();
+
+        // Replace single backslashes with double (for JSON compatibility)
+        sanitized = sanitized.replace(/\\/g, '\\\\');
+
+        // DO NOT wrap in quotes here — leave it to the code that runs the command
+        return sanitized;
+    }
+
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const appname = appNameInput.value.trim();
+        let appexe = sanitizePath(exePathInput.value);
+
+        if (!appname || !appexe) {
+            alert("Both fields are required.");
+            return;
+        }
+
+        const filePath = path.join(__dirname, 'filepaths.json');
+
+        let jsonData = {};
+        if (fs.existsSync(filePath)) {
+            try {
+                const raw = fs.readFileSync(filePath);
+                jsonData = JSON.parse(raw);
+            } catch (err) {
+                console.error("Invalid JSON:", err);
+                alert("Failed to read JSON.");
+                return;
+            }
+        }
+
+        jsonData[appname] = appexe;
+
+        fs.writeFile(filePath, JSON.stringify(jsonData, null, 4), (err) => {
+            if (err) {
+                alert("Failed to write data.");
+                return;
+            }
+            alert("App added successfully!");
+            form.reset();
+        });
+    });
+
+    // Hide placeholder label text on focus
+    [appNameInput, exePathInput].forEach(input => {
+        input.addEventListener('focus', () => {
+            const label = input.previousElementSibling;
+            if (label && label.tagName === 'LABEL') {
+                label.classList.add('active');
+            }
+        });
+    });
+</script>
+
+
+</body>
+</html>

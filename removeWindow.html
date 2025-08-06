@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Delete App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <style>
+        body {
+            background-color: #e3f2fd;
+            padding: 30px;
+        }
+        h5 {
+            color: #0d47a1;
+        }
+        button {
+            margin-top: 20px;
+            background-color: #2196f3;
+        }
+        label {
+            color: #0d47a1;
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container">
+        <h5>Delete App Entry</h5>
+        <form>
+            <div class="input-field">
+                <select id="appSelector" class="browser-default" required>
+                    <option value="" disabled selected>Select app to delete</option>
+                    <!-- Options will be inserted dynamically -->
+                </select>
+            </div>
+            <button class="btn waves-effect waves-light" type="submit">Delete App</button>
+        </form>
+    </div>
+
+<script>
+    const electron = require('electron');
+    const fs = require('fs');
+    const path = require('path');
+
+    const form = document.querySelector('form');
+    const appSelector = document.querySelector('#appSelector');
+    const filePath = path.join(__dirname, 'filepaths.json');
+
+    function populateDropdown() {
+        if (!fs.existsSync(filePath)) return;
+
+        try {
+            const data = fs.readFileSync(filePath);
+            const jsonData = JSON.parse(data);
+
+            appSelector.innerHTML = `<option value="" disabled selected>Select app to delete</option>`;
+            for (let appName in jsonData) {
+                const option = document.createElement('option');
+                option.value = appName;
+                option.textContent = appName;
+                appSelector.appendChild(option);
+            }
+        } catch (err) {
+            alert("Error loading app list.");
+        }
+    }
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const selectedApp = appSelector.value;
+        if (!selectedApp) {
+            alert("Please select an app.");
+            return;
+        }
+
+        try {
+            const raw = fs.readFileSync(filePath);
+            const jsonData = JSON.parse(raw);
+
+            delete jsonData[selectedApp];
+
+            fs.writeFileSync(filePath, JSON.stringify(jsonData, null, 4));
+            alert(`Deleted "${selectedApp}" successfully.`);
+            populateDropdown();
+            form.reset();
+        } catch (err) {
+            alert("Error deleting app.");
+        }
+    });
+
+    populateDropdown();
+</script>
+
+</body>
+</html>
